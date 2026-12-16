@@ -103,6 +103,20 @@ The first matching strategy wins. For example, a nonempty string is normally rec
 
 A standalone Subscription, number, plain object, null or undefined is not a valid input merely by virtue of being a JavaScript value. `of` can emit those values whole.
 
+### Runtime recognition versus protocol validity
+
+| Input strategy | Runtime recognition in 7.8.2 |
+| --- | --- |
+| RxJS Observable | `instanceof Observable` |
+| Interop Observable | Callable property at RxJS's observable interop key (`Symbol.observable`, or `@@observable` fallback) |
+| Array-like | Truthy value with numeric `length`, excluding functions |
+| Promise-like | Callable `then` |
+| Async iterable | Callable `Symbol.asyncIterator`, when available |
+| Synchronous iterable | Callable iterator-symbol property |
+| Readable-stream-like | Callable `getReader` |
+
+The checks are shallow protocol recognition, not full validation. A mere `subscribe` method does not establish Observable interop; a thenable that also has a `subscribe` method is still recognized as Promise-like unless a higher-priority protocol matches. Array-like recognition precedes Promise recognition. Functions carrying the required interop key are accepted. An invalid protocol implementation can thus pass recognition but fail during consumption.
+
 ## 5. Semantic distinction: of vs from vs defer
 
 ```text
@@ -151,7 +165,7 @@ The most important distinction is **cancelling the Observable subscription is no
 
 ### Error boundaries
 
-Invalid ordinary inputs fail synchronously at creation (not via the error callback of a subscription that was never created). Recognized but malformed input protocols can fail only when consumed. Synchronous iteration failures in the newly created unscheduled adapter and async iteration rejections are generally delivered as error notifications while subscribed. Promise rejection is delivered as an error while subscribed. User observer callback exceptions are handled by the RxJS consumer error-reporting mechanism rather than being converted into source errors in the same subscription. Custom sources, malformed thenables and scheduler callbacks need their own error analysis.
+Invalid ordinary inputs fail synchronously at creation (not via the error callback of a subscription that was never created). Recognized but malformed input protocols can fail only when consumed. Synchronous iteration failures in the newly created unscheduled adapter and async iteration rejections are generally delivered as error notifications while subscribed. Promise rejection is delivered as an error while subscribed. User observer callback exceptions are handled by the RxJS consumer error-reporting mechanism rather than being converted into source errors in the same subscription. Custom sources, malformed thenables and scheduler callbacks need their own error analysis. The Promise adapter also attaches a second rejection handler to the Promise-like result of its first `then` call, routing failures in that chain to RxJS's unhandled-error reporter; this is separate from the source rejection's `error` notification.
 
 ## 7. Executable teaching examples
 
@@ -206,7 +220,7 @@ innerSources$.subscribe(inner$ => console.log('inner Observable:', inner$));
 
 ## 8. Explicit scheduling and implementation
 
-The public function chooses `innerFrom(input)` without a scheduler or `scheduled(input, scheduler)` when one is provided. Both paths use ordered runtime protocol detection. The scheduled path omits the direct Observable identity shortcut, because an RxJS Observable implements the interop protocol.
+The public function chooses `innerFrom(input)` without a scheduler or `scheduled(input, scheduler)` when the scheduler argument is truthy. Passing `undefined` is equivalent to omitting the scheduler; other falsy non-scheduler values also take the unscheduled runtime path but are not valid scheduler values under the public type. Both paths use ordered runtime protocol detection. The scheduled path omits the direct Observable identity shortcut, because an RxJS Observable implements the interop protocol.
 
 | Strategy | Scheduling mechanism in 7.8.2 |
 | --- | --- |
@@ -240,7 +254,14 @@ A scheduler does not automatically mean asynchronous execution; the selected sch
 
 Initial analysis: GitHub Copilot CLI and GitHub Copilot Chat, supplied by Hans Schenker. Semantic enrichment and source inspection: ChatGPT.
 
-Verification status: the version-pinned implementation was inspected. The illustrative examples and edge cases have not been run as an automated test suite.
+Verification status: the version-pinned implementation and focused original `from` test specification were inspected. The RxJS tests and illustrative examples have not been executed in this session.
+
+The original test specification covers array conversion, invalid input rejection, synchronous and asynchronous generator finalization, protocol acceptance with and without a scheduler, interop functions, thenables carrying a subscribe method, iterator errors, and readable-stream lock release. These cases are useful starting points for a behavioral equivalence suite in `rxjs-clean-code`. They do not establish that every custom input or scheduling edge case is covered.
+
+- [from-spec.ts — upstream tests](https://github.com/ReactiveX/rxjs/blob/7.8.2/spec/observables/from-spec.ts)
+- [observable.ts — interop key](https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/symbol/observable.ts)
+- [isInteropObservable.ts](https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/util/isInteropObservable.ts)
+- [isPromise.ts](https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/util/isPromise.ts)
 
 - [from.ts](https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/observable/from.ts)
 - [innerFrom.ts](https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/observable/innerFrom.ts)
