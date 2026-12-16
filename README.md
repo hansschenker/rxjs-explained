@@ -24,7 +24,7 @@ An Observable can be understood as a sequence of time–value pairs, potentially
 | Area | Explanation |
 | --- | --- |
 | Observables | [of — Observable creation](observables/of.md), [from — Observable input conversion](observables/from.md) |
-| Operators | [map — Value transformation](operators/map.md), [filter — Value selection](operators/filter.md), [tap — Side-effect execution](operators/tap.md) |
+| Operators | [map — Value transformation](operators/map.md), [filter — Value selection](operators/filter.md), [tap — Side-effect execution](operators/tap.md), [mapTo — Constant value transformation](operators/mapTo.md) |
 | Subjects | Planned |
 | Schedulers | Planned |
 
