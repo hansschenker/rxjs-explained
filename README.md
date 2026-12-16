@@ -23,7 +23,7 @@ An Observable can be understood as a sequence of time–value pairs, potentially
 
 | Area | Explanation |
 | --- | --- |
-| Observables | [of — Observable creation](observables/of.md) |
+| Observables | [of — Observable creation](observables/of.md), [from — Observable input conversion](observables/from.md) |
 | Operators | Planned |
 | Subjects | Planned |
 | Schedulers | Planned |
@@ -42,7 +42,8 @@ The reference implementation is [RxJS 7.8.2](https://github.com/ReactiveX/rxjs/t
 
 - **Hans Schenker** — project initiator, maintainer and conceptual direction.
 - **ChatGPT (OpenAI)** — AI teaching and research partner, contributing semantic explanations, source-code analysis, examples, terminology and documentation review.
+- **GitHub Copilot (CLI and Chat)** — initial source-code analysis for selected explanations, supplied by Hans Schenker.
 
-This project is developed through an ongoing dialogue between Hans Schenker and ChatGPT. Explanations are checked against the RxJS 7.8.2 implementation and, where provided, executable examples.
+This project is developed through an ongoing dialogue between Hans Schenker and ChatGPT, with initial analysis from GitHub Copilot where indicated. Explanations are checked against the RxJS 7.8.2 implementation and, where provided, executable examples.
 
 [ChatGPT](https://chatgpt.com/)
