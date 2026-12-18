@@ -1,0 +1,7 @@
+xtake, xtakeWhile, takeUntil.
+
+Analyze the complete behavior and implementation of takeUntil in RxJS 7.8.2, including relevant internal dependencies, TypeScript types, lifecycle behavior and existing tests.
+
+Save only the final consolidated explanation in /operators/takeUntil.md.
+
+Do not include intermediate analysis or tool activity. Do not modify RxJS source files.
